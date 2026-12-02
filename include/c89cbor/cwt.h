@@ -6,6 +6,9 @@
 #define C89CBOR_CWT_H
 #include <c89cbor/cose.h>
 #include <lonejson.h>
+#if !defined(LONEJSON_ABI_VERSION) || LONEJSON_ABI_VERSION != 29
+#error "libcbor requires lonejson ABI 29"
+#endif
 #ifndef LONEJSON_WITH_JWT
 #error "libcbor requires the lonejson jwt interface component"
 #endif

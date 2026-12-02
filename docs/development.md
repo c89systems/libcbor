@@ -7,16 +7,17 @@ pkg-config, flock, clang-format and clangd. The pkt-systems-cmake-lifecycle skil
 supplies the pinned Bootlin/osxcross resolvers. Set `CPKT_LIFECYCLE_SCRIPTS_DIR`
 when those helpers are outside the usual Codex skill directory.
 
-The build prepares lonejson 0.50.0, cpkt 0.8.0/OpenSSL 3.6.5 and Lua 5.5.1.
+The build prepares lonejson 0.52.0, cpkt 0.8.0/OpenSSL 3.6.5 and Lua 5.5.1.
 Extracted dependencies belong to this checkout's `.cache/`; verified archives
 can be shared through the cpkt cache. `CPKT_DEPENDENCY_CACHE` selects checkout-owned
 `build/` or `.cache/` storage, or the standard global cache. Acquisition verifies
 SHA-256 and uses a per-digest lock. Corrupt inputs and missing toolchains fail
 with an actionable error.
 
-CMake consumers provide `lonejson_DIR` and `CpktCore_DIR`. The selected cpkt SDK
-also selects OpenSSL, replacing stale provider cache entries. The core links
-libcrypto directly. Lua builds use target/configuration-local
+CMake consumers pass the independent SDK prefixes through `CMAKE_PREFIX_PATH`.
+Repository build scripts select the checksum-verified prerequisites directly.
+The selected cpkt SDK also selects OpenSSL, replacing stale provider cache
+entries. The core links libcrypto directly. Lua builds use target/configuration-local
 `build/lua-runtime-*` and `build/lua-sdk-*` directories, retaining Lua's 64-bit
 integer ABI on every target.
 

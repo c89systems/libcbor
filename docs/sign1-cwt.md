@@ -71,7 +71,7 @@ Set `require_encryption` when accepting an unencrypted signed token would violat
 the application profile; merely supplying a decryption key does not require an
 encryption layer.
 
-After cryptographic verification, adapt the native claims to lonejson 0.50.0's
+After cryptographic verification, adapt the native claims to lonejson's
 `lonejson_jwt_validate_claims`. Enable its public `jwt` interface component;
 do not use its compact-JWS signature input for COSE. Policy algorithm names
 are `Ed25519`, `ES256` and `HS256`, mapping explicitly from the authenticated

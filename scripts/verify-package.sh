@@ -31,6 +31,7 @@ if [[ $target == arm64-apple-darwin ]]; then
   "$otool" -L "$shared" | sed '1d' > "$stage/dependencies"
   rg -q 'ARM64' "$stage/headers"
   rg -q '@rpath/libcbor.0.dylib' "$stage/dependencies"
+  rg -q '@rpath/liblonejson\.29\.dylib' "$stage/dependencies"
   if rg '/home/|/tmp/|\.cache/' "$stage/dependencies"; then exit 1; fi
 else
   shared=$sdk/lib/libcbor.so.$version
@@ -41,6 +42,7 @@ else
   case "$target" in x86_64*) machine='Advanced Micro Devices X86-64';; aarch64*) machine=AArch64;; armhf*) machine=ARM;; esac
   rg -q "$machine" "$stage/headers"
   rg -q 'SONAME.*libcbor.so.0' "$stage/dependencies"
+  rg -q 'NEEDED.*\[liblonejson\.so\.29\]' "$stage/dependencies"
   if rg 'RPATH|RUNPATH' "$stage/dependencies"; then printf 'Unexpected SDK RPATH\n' >&2; exit 1; fi
 fi
 rg --no-filename -o 'c89cbor_[a-zA-Z0-9_]+\(' include/c89cbor/cbor.h include/c89cbor/io.h include/c89cbor/cose.h include/c89cbor/cwt.h include/c89cbor/datagram.h include/c89cbor/lonejson.h | sed 's/($//' | sort -u > "$stage/expected-exports"
@@ -49,7 +51,7 @@ lifecycle=${CPKT_LIFECYCLE_SCRIPTS_DIR:-${CODEX_HOME:-$HOME/.codex}/skills/pkt-s
 cmake -S tests/consumer -B "$stage/consumer" -G Ninja \
   "-DCMAKE_TOOLCHAIN_FILE=$root/cmake/toolchain.cmake" "-DC89CBOR_TARGET=$target" \
   "-DCPKT_LIFECYCLE_SCRIPTS_DIR=$lifecycle" "-DC89Cbor_DIR=$sdk/lib/cmake/C89Cbor" \
-  "-Dlonejson_DIR=$root/.cache/deps/liblonejson-0.50.0-$target/lib/cmake/lonejson" \
+  "-Dlonejson_DIR=$root/.cache/deps/liblonejson-0.52.0-$target/lib/cmake/lonejson" \
   "-DCpktCore_DIR=$root/.cache/deps/cpkt-0.8.0-$target/lib/cmake/CpktCore" \
   "-DSDK_PREFIX=$sdk" "-DEXPECTED_VERSION=$version" "-DRUNTIME_HELPER=$root/cmake/Runtime.cmake" \
   "-DAPI_SURFACE_SOURCE=$root/build/$target-${config,,}/api_surface.c" \
@@ -60,6 +62,6 @@ if [[ $target != arm64-apple-darwin || $(uname -s) == Darwin ]]; then
 else
   printf 'Darwin: target compile/link/Mach-O/exports verified; execution deferred\n'
 fi
-pc_version=$(PKG_CONFIG_LIBDIR="$sdk/lib/pkgconfig:$root/.cache/deps/liblonejson-0.50.0-$target/lib/pkgconfig:$root/.cache/deps/cpkt-0.8.0-$target/lib/pkgconfig" pkg-config --modversion c89cbor)
+pc_version=$(PKG_CONFIG_LIBDIR="$sdk/lib/pkgconfig:$root/.cache/deps/liblonejson-0.52.0-$target/lib/pkgconfig:$root/.cache/deps/cpkt-0.8.0-$target/lib/pkgconfig" pkg-config --modversion c89cbor)
 [[ $pc_version == "$version" ]]
 printf 'Verified %s\n' "dist/$name.tar.gz"

@@ -9,9 +9,10 @@ Additional products: libcbor-VERSION.tar.gz source;
 libcbor-lua-VERSION.tar.gz facade source; libcbor-VERSION-1.rockspec; and
 libcbor-VERSION-1.src.rock. libcbor-VERSION-CHECKSUMS is the complete upload
 inventory. PJK/libcbor and upstream Lua binaries are not bundled in these products.
-The required lonejson SDK and cpkt OpenSSL provider are installed separately.
-Shared libcbor needs lonejson and libcrypto at runtime. Static consumers receive
-the complete imported target closure; the SDK does not bundle provider archives.
+Install lonejson 0.50.0 or newer with ABI 29 and the `jwt` component alongside
+the cpkt OpenSSL provider. Shared libcbor needs lonejson and libcrypto at runtime.
+Static consumers receive the complete imported target closure; the SDK does
+not bundle provider archives.
 LuaRocks requires CBOR_DIR, LONEJSON_DIR and CRYPTO_DIR plus Lua's normal headers.
 
 `make package` stages one target/configuration via CMake install and writes a
@@ -33,6 +34,10 @@ override is remapped to the reconstructed source's own `.cache/shared`.
 
 Preparation stays on one feature branch, with an explicit candidate VERSION if
 needed. No release, signing, squash to trunk, tag or push is implicit in building.
+The release tag supplies the SDK package version. Downstream builds can pin that
+release's target archive and SHA-256 during acquisition. CMake discovery accepts
+baselines from 0.1.0 through the installed SDK's release version. A development
+SDK below 0.1.0 can be selected by its own version.
 For release, follow the lifecycle skill: squash verified work onto resolved local
 default branch, let the engineer amend/sign, verify signature and exact lightweight
 vX.Y.Z tag on that commit, then run `make release` without overrides. Its identity

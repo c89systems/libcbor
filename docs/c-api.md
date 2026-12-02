@@ -1,8 +1,8 @@
 # C API
 
 Include `<c89cbor/cbor.h>` for the codec and `<c89cbor/io.h>` for framing/adapters.
-Include `<c89cbor/lonejson.h>` for the root runtime receiver and required
-lonejson 0.50.0 types. Initialize a caller-owned root with `c89cbor_init`, or
+Include `<c89cbor/lonejson.h>` for the root runtime receiver and native
+lonejson types. Initialize a caller-owned root with `c89cbor_init`, or
 allocate it with `c89cbor_create`. Its factories construct native children.
 Every child exposes receiver-first operation, cleanup, destruction and
 diagnostic methods. Free-function twins share the same implementation.
@@ -11,8 +11,9 @@ Conversion, COSE operation and CWT factories require an initialized runtime.
 Keep a configured root alive until its
 children have been cleaned up.
 All declarations have editor documentation, ownership rules and status semantics.
-The root/CWT headers require lonejson's `jwt` public interface component. The
-installed CMake targets and pkg-config metadata propagate its compile definition;
+The root/CWT headers require lonejson 0.50.0 or newer with ABI 29 and its
+`jwt` component. The installed CMake targets and pkg-config metadata propagate
+its compile definition;
 manual builds must also define `LONEJSON_WITH_JWT` consistently for every consumer.
 The [API inventory](api-inventory.md) maps each export to its receiver and Lua
 surface. Compiled parity assertions and export checks guard that inventory.
@@ -161,14 +162,19 @@ normal mapped null semantics.
 ## Linking
 
 ```cmake
-find_package(C89Cbor CONFIG REQUIRED)
+find_package(C89Cbor 0.1.0 CONFIG REQUIRED)
 target_link_libraries(app PRIVATE C89Cbor::static) # or C89Cbor::shared
 ```
 
+Request the oldest libcbor release that provides the APIs you use. The current
+SDK supports baselines from 0.1.0 through its own release. CMake also accepts
+ranges such as `0.1.0...<0.3.0` when you need an upper bound.
+
 `pkg-config --cflags --libs c89cbor` is relocatable. Linux consumers select their
 own pinned compiler/runtime; the SDK never exports workstation loader or cache
-paths. Both link modes declare lonejson 0.50.0 as a required SDK prerequisite.
-Supply its CMake prefix or pkg-config directory alongside libcbor's prefix.
+paths. Supply lonejson's CMake prefix or pkg-config directory alongside libcbor's.
+pkg-config supports lonejson and `lonejson-jwt` releases 0.50.0 through 0.52.0,
+the verified range for ABI 29.
 The native transfer includes POSIX descriptor functions only when its
 translation unit is linked.
 

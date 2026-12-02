@@ -13,7 +13,9 @@ option and constant. See [editor setup](development.md#editors).
 set `LUA_CPATH` to its containing directory's `?.so` pattern. Make libcbor,
 lonejson and libcrypto discoverable by your platform's shared-library loader.
 
-The separate Lua source archive builds against installed SDKs:
+The separate Lua source archive builds against installed SDKs. Its CMake
+configuration requests libcbor 0.1.0 or a compatible newer release.
+Development archives below 0.1.0 request the SDK version recorded in the archive.
 
 ```sh
 cmake -S libcbor-lua-VERSION -B build-lua -G Ninja \

@@ -136,6 +136,66 @@ exec bash "$(dirname -- "$0")/scripts/deps.sh" x86_64-linux-gnu cpkt
   if(NOT last_output STREQUAL "664\n755\n")
     message(FATAL_ERROR "Dependency extraction changed verified payload modes under umask 077: ${last_output}")
   endif()
+elseif(CASE STREQUAL "lonejson-abi")
+  set(fixture "${work}/sdk")
+  file(MAKE_DIRECTORY "${fixture}/include")
+  file(WRITE "${fixture}/lonejsonConfig.cmake"
+    "include(\"${LONEJSON_DIR}/lonejsonConfig.cmake\")\n"
+    "set_target_properties(lonejson::lonejson lonejson::lonejson_static PROPERTIES\n"
+    "  INTERFACE_INCLUDE_DIRECTORIES \"${fixture}/include\")\n")
+  include(CMakePackageConfigHelpers)
+  set(version_file "${fixture}/lonejsonConfigVersion.cmake")
+  write_basic_package_version_file("${version_file}"
+    VERSION 99.0.0 COMPATIBILITY AnyNewerVersion ARCH_INDEPENDENT)
+  set(configure "${CMAKE_COMMAND}" -S "${ROOT}" -B "${owner}/build" -G Ninja
+    "-DBUILD_TESTING=OFF" "-DC89CBOR_TARGET=x86_64-linux-gnu"
+    "-DCMAKE_TOOLCHAIN_FILE=${ROOT}/cmake/toolchain.cmake"
+    "-DCPKT_LIFECYCLE_SCRIPTS_DIR=${LIFECYCLE}"
+    "-Dlonejson_DIR=${fixture}" "-DCpktCore_DIR=${CPKT_CORE_DIR}")
+  set(header "${fixture}/include/lonejson.h")
+  file(WRITE "${header}" "#define LONEJSON_ABI_VERSION 29\n")
+  run(pass ${configure})
+  write_basic_package_version_file("${version_file}"
+    VERSION 0.49.99 COMPATIBILITY AnyNewerVersion ARCH_INDEPENDENT)
+  run(fail ${configure})
+  if(NOT last_output MATCHES "requested version \"0.50.0\"")
+    message(FATAL_ERROR "Unexpected minimum-version rejection: ${last_output}")
+  endif()
+  write_basic_package_version_file("${version_file}"
+    VERSION 99.0.0 COMPATIBILITY AnyNewerVersion ARCH_INDEPENDENT)
+  file(WRITE "${header}" "#define LONEJSON_ABI_VERSION 30\n")
+  run(fail ${configure})
+  if(NOT last_output MATCHES "libcbor requires lonejson ABI 29")
+    message(FATAL_ERROR "Unexpected ABI rejection: ${last_output}")
+  endif()
+  file(REMOVE "${header}")
+  run(fail ${configure})
+  if(NOT last_output MATCHES "could not find lonejson.h")
+    message(FATAL_ERROR "Unexpected missing-header rejection: ${last_output}")
+  endif()
+  set(pc_fixture "${fixture}/pkgconfig")
+  file(MAKE_DIRECTORY "${pc_fixture}")
+  file(WRITE "${pc_fixture}/libcrypto.pc" "Name: libcrypto\nDescription: Crypto fixture\nVersion: 3.6.5\n")
+  function(check_pc expected base_version jwt_version)
+    file(WRITE "${pc_fixture}/lonejson.pc"
+      "Name: lonejson\nDescription: Base fixture\nVersion: ${base_version}\n")
+    file(WRITE "${pc_fixture}/lonejson-jwt.pc"
+      "Name: lonejson-jwt\nDescription: JWT fixture\nVersion: ${jwt_version}\nRequires: lonejson\n")
+    run(${expected} "${CMAKE_COMMAND}" -E env "PKG_CONFIG_PATH="
+      "PKG_CONFIG_LIBDIR=${BINARY}:${pc_fixture}" pkg-config --exists --print-errors c89cbor)
+    if(expected STREQUAL "fail" AND NOT last_output MATCHES "lonejson")
+      message(FATAL_ERROR "Unexpected pkg-config rejection: ${last_output}")
+    endif()
+  endfunction()
+  check_pc(pass 0.50.0 0.50.0)
+  check_pc(pass 0.51.0 0.51.0)
+  check_pc(pass 0.52.0 0.52.0)
+  check_pc(fail 0.49.99 0.49.99)
+  check_pc(fail 0.49.99 0.52.0)
+  check_pc(fail 0.52.0 0.49.99)
+  check_pc(fail 0.53.0 0.53.0)
+  check_pc(fail 0.53.0 0.52.0)
+  check_pc(fail 0.52.0 0.53.0)
 elseif(CASE STREQUAL "docs")
   file(MAKE_DIRECTORY "${owner}/docs")
   file(WRITE "${owner}/README.md" "# Anchor\n[page](docs/page.md#page) [external](https://fixture.invalid/)\n")

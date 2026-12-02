@@ -21,7 +21,7 @@ schema, protocol negotiation, authorization and business logic.
 | Public headers | `<c89cbor/cbor.h>`, `<c89cbor/io.h>`, `<c89cbor/lonejson.h>`, `<c89cbor/cose.h>`, `<c89cbor/cwt.h>`, `<c89cbor/datagram.h>` and `<c89cbor/lua.h>`. |
 | Package discovery | Retain `C89Cbor::static`, `C89Cbor::shared` and pkg-config `c89cbor` as discovery identifiers to distinguish the C89 Systems SDK. Both link modes expose the full receiver. |
 | Lua | `require('cbor')` on Lua 5.5.1 through its public C API, without a cpkt Lua facade. Native interop uses typed C pointers and owner references. |
-| Required dependency | [c89systems/lonejson 0.50.0](https://github.com/c89systems/lonejson/releases/tag/v0.50.0), shared ABI 29. |
+| Required dependency | lonejson 0.50.0 or newer with ABI 29 and its `jwt` component. |
 | Reference implementation | PJK/libcbor stays in a private benchmark prefix. Compare separate executables linked against their respective libraries. |
 
 The two CBOR products have overlapping library filenames. SDK instructions
@@ -36,27 +36,30 @@ run without creating a JSON runtime or executing JSON conversion. The
 lonejson headers and libraries are separately installed SDK prerequisites
 rather than copies embedded in libcbor.
 
-Pin the released SDK by exact version, target and SHA-256. Verify its
-package metadata, public ABI and linked library identity. Do not infer the
-release version from header version macros alone. Installed CMake and
-pkg-config metadata must resolve the complete static and shared dependency
-closure from the consumer's SDK prefixes. JSON conversion needs lonejson's
-base library, without its HTTP, authentication or curl components.
+Build automation pins the downloaded SDK by version, target and SHA-256.
+Verify its package metadata, public ABI and linked library identity.
+Consumer compatibility requires lonejson 0.50.0 or newer with ABI 29 and its
+`jwt` component. CMake checks the SDK header at configuration, and the public
+headers that expose lonejson types check the ABI at compilation. Shared
+libcbor links to lonejson's ABI-versioned library name. pkg-config checks the
+verified ABI 29 release range, 0.50.0 through 0.52.0, for both lonejson and
+its `jwt` component. Installed metadata resolves the dependency closure from
+the consumer's SDK prefixes. JSON conversion uses lonejson's base library.
 
-Use the release assets named `liblonejson-0.50.0-<target>.tar.gz` with
+Use the release assets named `liblonejson-0.52.0-<target>.tar.gz` with
 the following SHA-256 pins. The release's
-[checksum manifest](https://github.com/c89systems/lonejson/releases/download/v0.50.0/lonejson-0.50.0-CHECKSUMS)
+[checksum manifest](https://github.com/c89systems/lonejson/releases/download/v0.52.0/lonejson-0.52.0-CHECKSUMS)
 also identifies its source and Lua payloads.
 
 | Target | SDK SHA-256 |
 | --- | --- |
-| `x86_64-linux-gnu` | `c0b855e40cc21a39a3d4bb5366f0e7f3629e53c956a0e675dea69791a7d7b936` |
-| `x86_64-linux-musl` | `e736ab07a9694558fab51d1b7403a2d0ce8884900be9d0bcee7ca1903489ef12` |
-| `aarch64-linux-gnu` | `0bcc6d753b65bf122d7941fca0e4671f0dfdb508c4cfff968fe628357db7b04e` |
-| `aarch64-linux-musl` | `d18d291a2c6a731aa54205673633221e388e4fbea3e5e2ee15caf8a0c653b04b` |
-| `armhf-linux-gnu` | `5ea12a2dc327811101bad13dff23182c54a2bfa7133e87352442147706e6b094` |
-| `armhf-linux-musl` | `d11abea1a1e0e387426b230fb19c7ef35086b351b40245a10efb12784ee64797` |
-| `arm64-apple-darwin` | `efc25f93d2768fb57f89d54025711ae3f82f7feeba1c776b25108b43356d8031` |
+| `x86_64-linux-gnu` | `027df3144203d42a9a46636d8979742d4c5dc48885a40545df5c3c8f874bf74e` |
+| `x86_64-linux-musl` | `677dc4cd1ce94f44e96b6137ebf4191f979193d754e374da8e3bb1d0869efeab` |
+| `aarch64-linux-gnu` | `30bf2990cc8c605c789aa18dc51d3b47b73d5dc8b95307d0dbe815eac5b578fd` |
+| `aarch64-linux-musl` | `f6f8f158f813e701b09f655307f6322bffafbe297ea5a1c3f0650aeb52c6cb45` |
+| `armhf-linux-gnu` | `9fe955a3bcb11d168047df88281fb1e9f9c45bb3967618fc1703408ec8a12135` |
+| `armhf-linux-musl` | `b9a9d13d4f734cf3f54d22ce283f7a3830fc5767129c605d8139bcf66a3c9108` |
+| `arm64-apple-darwin` | `0a480ec6c4703e37f6371725e481f925d2841f5d2316d166a6c50e223032ed9e` |
 
 ## Native codec and receiver contracts
 
@@ -518,14 +521,14 @@ failures.
 
 ### Streaming with the pinned dependency
 
-Lonejson 0.50.0 provides `lonejson_value_visitor_stream` through
+Lonejson provides `lonejson_value_visitor_stream` through
 `runtime->value_visitor_stream_open` and equivalent free functions.
 Use this public API for resumable JSON input in the initial bridge.
 Both JSON conversion directions must retain their operation state across
 input and output readiness. Return promptly when an endpoint would block
 and let the caller schedule the next step. Provide synchronous convenience
 entry points for blocking endpoints using the same conversion state.
-Native CBOR operations retain their resumable contracts. [Lonejson v0.50.0 public header](https://github.com/c89systems/lonejson/blob/v0.50.0/include/lonejson.h)
+Native CBOR operations retain their resumable contracts. [Lonejson v0.52.0 public header](https://github.com/c89systems/lonejson/blob/v0.52.0/include/lonejson.h)
 
 Feed bounded input through `push` and advance by its exact `consumed`
 count. `LONEJSON_STATUS_PAUSED` accepts the callback event once and stops

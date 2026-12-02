@@ -20,7 +20,7 @@ core)
   scripts/deps.sh "$target" lonejson
   scripts/deps.sh "$target" cpkt
   cmake -S . -B "$build" "${args[@]}" "-DC89CBOR_VERSION_OVERRIDE=$version" \
-    "-Dlonejson_DIR=$root/.cache/deps/liblonejson-0.50.0-$target/lib/cmake/lonejson" \
+    "-Dlonejson_DIR=$root/.cache/deps/liblonejson-0.52.0-$target/lib/cmake/lonejson" \
     "-DCpktCore_DIR=$root/.cache/deps/cpkt-0.8.0-$target/lib/cmake/CpktCore" "${@:5}"
   cmake --build "$build" --parallel "${BUILD_JOBS:-2}"
   ;;
@@ -40,9 +40,10 @@ lua-runtime|lua)
   if [[ $target == arm64-apple-darwin ]]; then lua_library=liblua.dylib; else lua_library=liblua.so; fi
   sdk=$root/build/sdk-$target-${config,,}
   cmake --install "$build" --prefix "$sdk"
+  sdk_version=$(sed -n 's/^CMAKE_PROJECT_VERSION:STATIC=//p' "$build/CMakeCache.txt")
   cmake -S lua -B "build/lua-$target-${config,,}" "${args[@]}" \
-    "-DC89Cbor_DIR=$sdk/lib/cmake/C89Cbor" \
-    "-Dlonejson_DIR=$root/.cache/deps/liblonejson-0.50.0-$target/lib/cmake/lonejson" \
+    "-DC89Cbor_DIR=$sdk/lib/cmake/C89Cbor" "-DC89CBOR_SDK_BASELINE=${sdk_version:?SDK version missing}" \
+    "-Dlonejson_DIR=$root/.cache/deps/liblonejson-0.52.0-$target/lib/cmake/lonejson" \
     "-DCpktCore_DIR=$root/.cache/deps/cpkt-0.8.0-$target/lib/cmake/CpktCore" \
     "-DLUA_INCLUDE_DIR=$lua_sdk/include" "-DLUA_LIBRARY=$lua_sdk/lib/$lua_library"
   cmake --build "build/lua-$target-${config,,}" --parallel "${BUILD_JOBS:-2}"

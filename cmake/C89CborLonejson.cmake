@@ -1,0 +1,16 @@
+function(c89cbor_lonejson_abi_error result)
+  get_target_property(include_dirs lonejson::lonejson INTERFACE_INCLUDE_DIRECTORIES)
+  find_file(c89cbor_lonejson_header NAMES lonejson.h PATHS ${include_dirs}
+    NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH NO_CACHE)
+  if(NOT c89cbor_lonejson_header)
+    set(${result} "libcbor requires lonejson ABI 29 but could not find lonejson.h in the SDK" PARENT_SCOPE)
+    return()
+  endif()
+  file(STRINGS "${c89cbor_lonejson_header}" abi_define
+    REGEX "^[ \t]*#[ \t]*define[ \t]+LONEJSON_ABI_VERSION[ \t]+")
+  if(abi_define MATCHES "^[ \t]*#[ \t]*define[ \t]+LONEJSON_ABI_VERSION[ \t]+29([ \t].*)?$")
+    set(${result} "" PARENT_SCOPE)
+  else()
+    set(${result} "libcbor requires lonejson ABI 29. Check ${c89cbor_lonejson_header}" PARENT_SCOPE)
+  endif()
+endfunction()

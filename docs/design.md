@@ -2,8 +2,8 @@
 
 libcbor separates wire processing, I/O and application representations. The
 native codec runs directly on CBOR tokens. Mapped and JSON conversion methods
-use lonejson 0.50.0; COSE uses OpenSSL 3.6.5 from cpkt 0.8.0. Lua is a separate
-module linked to the installed public shared library.
+use lonejson ABI 29. COSE uses OpenSSL 3.6.5 from cpkt 0.8.0. Lua is a
+separate module linked to the installed public shared library.
 
 | Layer | Responsibility |
 | --- | --- |

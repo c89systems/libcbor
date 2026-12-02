@@ -5,6 +5,10 @@ if(NOT version_rc EQUAL 0)
   message(FATAL_ERROR "Unable to resolve project version")
 endif()
 project(C89Cbor VERSION "${project_version}" LANGUAGES C)
+set(C89CBOR_COMPATIBLE_SINCE 0.1.0)
+set(C89CBOR_LONEJSON_BASELINE 0.50.0)
+# LoneJSON's pkg-config metadata identifies releases. Bound it to verified ABI 29 SDKs.
+set(C89CBOR_LONEJSON_PKGCONFIG_MAX 0.52.0)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 include(CTest)
@@ -12,13 +16,18 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(C89CBOR_DISABLE_TESTS "Disable executable tests" OFF)
 option(C89CBOR_BENCHMARKS "Build benchmarks" OFF)
 include(cmake/Sanitizers.cmake)
-find_package(lonejson 0.50.0 EXACT CONFIG REQUIRED COMPONENTS jwt)
-find_package(CpktCore 0.8.0 EXACT CONFIG REQUIRED)
+find_package(lonejson ${C89CBOR_LONEJSON_BASELINE} CONFIG REQUIRED COMPONENTS jwt)
+include(cmake/C89CborLonejson.cmake)
+c89cbor_lonejson_abi_error(lonejson_abi_error)
+if(lonejson_abi_error)
+  message(FATAL_ERROR "${lonejson_abi_error}")
+endif()
+find_package(CpktCore 0.8.0 CONFIG REQUIRED)
 list(APPEND CMAKE_FIND_ROOT_PATH "${CpktCore_PREFIX}")
 list(APPEND CMAKE_PREFIX_PATH "${CpktCore_PREFIX}")
 set(OpenSSL_DIR "${CpktCore_PREFIX}/lib/cmake/OpenSSL")
 set(OpenSSL_DIR "${OpenSSL_DIR}" CACHE PATH "OpenSSL from selected cpkt SDK" FORCE)
-find_package(OpenSSL 3.6.5 EXACT CONFIG REQUIRED HINTS "${CpktCore_PREFIX}/lib/cmake/OpenSSL")
+find_package(OpenSSL 3.6.5 CONFIG REQUIRED HINTS "${CpktCore_PREFIX}/lib/cmake/OpenSSL")
 function(c89_owned target)
   target_compile_options(${target} PRIVATE -std=c89 -Wall -Wextra -Werror -Wpedantic
     -Wno-long-long -Wstrict-prototypes -Wmissing-prototypes -Wshadow
@@ -58,9 +67,12 @@ install(FILES examples/copy.c examples/cbor-peer.c DESTINATION ${CMAKE_INSTALL_D
 install(EXPORT C89CborTargets NAMESPACE C89Cbor:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/C89Cbor)
 configure_package_config_file(cmake/C89CborConfig.cmake.in ${CMAKE_CURRENT_BINARY_DIR}/C89CborConfig.cmake
   INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/C89Cbor)
-write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/C89CborConfigVersion.cmake
-  VERSION ${PROJECT_VERSION} COMPATIBILITY SameMajorVersion)
+write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/C89CborBasicVersion.cmake
+  VERSION ${PROJECT_VERSION} COMPATIBILITY AnyNewerVersion)
+file(READ "${CMAKE_CURRENT_BINARY_DIR}/C89CborBasicVersion.cmake" C89CBOR_VERSION_CHECK)
+configure_file(cmake/C89CborConfigVersion.cmake.in C89CborConfigVersion.cmake @ONLY)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/C89CborConfig.cmake ${CMAKE_CURRENT_BINARY_DIR}/C89CborConfigVersion.cmake
+  cmake/C89CborLonejson.cmake
   DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/C89Cbor)
 configure_file(cmake/c89cbor.pc.in c89cbor.pc @ONLY)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/c89cbor.pc DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
@@ -162,10 +174,11 @@ if(BUILD_TESTING AND NOT C89CBOR_DISABLE_TESTS)
   include(cmake/ApiInventory.cmake)
   if(C89CBOR_TARGET STREQUAL "x86_64-linux-gnu")
     find_program(C89CBOR_HOST_MAKE NAMES gmake make REQUIRED)
-    foreach(case clean cache deps docs matrix source darwin)
+    foreach(case clean cache deps lonejson-abi docs matrix source darwin)
       add_test(NAME lifecycle-${case} COMMAND ${CMAKE_COMMAND}
         "-DROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DBINARY=${CMAKE_CURRENT_BINARY_DIR}"
         "-DLIFECYCLE=${CPKT_LIFECYCLE_SCRIPTS_DIR}" "-DCMAKE_MAKE_PROGRAM_HOST=${C89CBOR_HOST_MAKE}"
+        "-DLONEJSON_DIR=${lonejson_DIR}" "-DCPKT_CORE_DIR=${CpktCore_DIR}"
         "-DCASE=${case}" -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/lifecycle.cmake")
       set_tests_properties(lifecycle-${case} PROPERTIES TIMEOUT 45 LABELS "pipeline;offline")
     endforeach()

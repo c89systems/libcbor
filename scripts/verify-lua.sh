@@ -32,8 +32,9 @@ cc=$(sed -n 's/^cc=//p' <<< "$description")
 [[ -x $cc ]]
 args=(-G Ninja "-DCMAKE_TOOLCHAIN_FILE=$root/cmake/toolchain.cmake"
   "-DC89CBOR_TARGET=$target" "-DCPKT_LIFECYCLE_SCRIPTS_DIR=$lifecycle" -DCMAKE_BUILD_TYPE=Release
-  "-DC89Cbor_DIR=$sdk/lib/cmake/C89Cbor" "-DLUA_INCLUDE_DIR=$lua_sdk/include" "-DLUA_LIBRARY=$lua_sdk/lib/liblua.so")
-args+=("-Dlonejson_DIR=$root/.cache/deps/liblonejson-0.50.0-$target/lib/cmake/lonejson")
+  "-DC89Cbor_DIR=$sdk/lib/cmake/C89Cbor"
+  "-DLUA_INCLUDE_DIR=$lua_sdk/include" "-DLUA_LIBRARY=$lua_sdk/lib/liblua.so")
+args+=("-Dlonejson_DIR=$root/.cache/deps/liblonejson-0.52.0-$target/lib/cmake/lonejson")
 args+=("-DCpktCore_DIR=$root/.cache/deps/cpkt-0.8.0-$target/lib/cmake/CpktCore")
 cmake -S "$scratch/extracted/$name" -B "$scratch/facade" "${args[@]}"
 cmake --build "$scratch/facade" --parallel "${BUILD_JOBS:-2}"
@@ -42,7 +43,7 @@ cmake "-DROOT=$scratch/installed/share/doc/C89CborLua" -P cmake/CheckDocLinks.cm
 cmp lua/cbor.lua "$scratch/installed/share/lua/5.5/cbor-doc/cbor.lua"
 TMPDIR="$scratch/tmp" luarocks --tree "$scratch/tree" --lua-version=5.5 \
   install --deps-mode=none "$rock" "CBOR_DIR=$sdk" "CC=$cc" "LD=$cc" \
-  "LONEJSON_DIR=$root/.cache/deps/liblonejson-0.50.0-$target" \
+  "LONEJSON_DIR=$root/.cache/deps/liblonejson-0.52.0-$target" \
   "CRYPTO_DIR=$root/.cache/deps/cpkt-0.8.0-$target" \
   "LUA_INCDIR=$lua_sdk/include" "LUA_LIBDIR=$lua_sdk/lib" \
   'CFLAGS=-O2 -fPIC -std=c89 -Wall -Wextra -Werror -Wpedantic -Wno-long-long'
@@ -51,7 +52,8 @@ cmake "-DROOT=$rock_docs" -P cmake/CheckDocLinks.cmake
 cmp README.md "$rock_docs/README.md"
 cmp lua/cbor.lua "$rock_docs/lua/cbor.lua"
 for module in "$scratch/installed/lib/lua/5.5/cbor.so" "$scratch/tree/lib/lua/5.5/cbor.so"; do
-  cmake -S lua -B "$scratch/runner" "${args[@]}" "-DC89CBOR_LUA_TEST_MODULE=$module"
+  cmake -S lua -B "$scratch/runner" "${args[@]}" \
+    "-DC89CBOR_SDK_BASELINE=$version" "-DC89CBOR_LUA_TEST_MODULE=$module"
   cmake --build "$scratch/runner" --parallel "${BUILD_JOBS:-2}"
   ctest --test-dir "$scratch/runner" --output-on-failure --stop-on-failure --no-tests=error
 done
