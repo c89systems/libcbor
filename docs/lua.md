@@ -1,6 +1,6 @@
 # Lua API
 
-The Lua 5.5.1 native module links to the installed public libcbor shared library.
+The native module uses the Lua 5.5 ABI and links to the public libcbor shared library.
 It uses the public C and Lua APIs. `lua/cbor.lua` contains
 [typed LuaLS declarations](../lua/cbor.lua) for every constructor, receiver method,
 option and constant. See [editor setup](development.md#editors).
@@ -8,8 +8,9 @@ option and constant. See [editor setup](development.md#editors).
 ## Install and load
 
 `make build` prepares the SDK and builds `cbor.so` under
-`build/lua-x86_64-linux-gnu-debug/`. The embedding process supplies Lua 5.5.1 with
-64-bit integers and binary64 numbers. Install the module under `lib/lua/5.5`, or
+`build/lua-x86_64-linux-gnu-debug/`. CMake requires Lua 5.5.1 or a newer release
+with the Lua 5.5 ABI. The runtime uses 64-bit integers and binary64 numbers.
+Install the module under `lib/lua/5.5`, or
 set `LUA_CPATH` to its containing directory's `?.so` pattern. Make libcbor,
 lonejson and libcrypto discoverable by your platform's shared-library loader.
 
@@ -25,10 +26,16 @@ cmake --build build-lua
 cmake --install build-lua --prefix /your/prefix
 ```
 
-For LuaRocks, install the source rock with `CBOR_DIR`, `LONEJSON_DIR`, `CRYPTO_DIR`
-and the normal `LUA_INCDIR`/`LUA_LIBDIR` settings. The runtime is prepared for
-repository tests; applications supply it independently. See [delivery](delivery.md)
-for artifact names, dependencies and verification.
+The source rock declares Lua 5.5 as its minimum and the module checks the 5.5
+ABI when built and loaded. Install with `CBOR_DIR`, `LONEJSON_DIR`, `CRYPTO_DIR`
+and the normal `LUA_INCDIR`/`LUA_LIBDIR` settings. Applications supply the Lua
+runtime. See [delivery](delivery.md) for artifact names and verification.
+
+The lifecycle dependency policy uses a release floor for LuaRocks discovery.
+A runtime with a different ABI, such as Lua 5.6, can satisfy that floor.
+Compilation then reports `libcbor requires Lua 5.5`. If LuaRocks adds
+ABI-aware dependency discovery, the rockspec can check the ABI during
+resolution as well.
 
 ```lua
 local cbor = require('cbor')

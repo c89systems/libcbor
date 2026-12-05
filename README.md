@@ -1,7 +1,7 @@
 # libcbor — c89.systems
 
 An incremental [RFC 8949](https://www.rfc-editor.org/rfc/rfc8949) CBOR library
-for C89 and Lua 5.5.1. It provides:
+for C89 and the Lua 5.5 ABI. It provides:
 
 - A token encoder/decoder with caller-owned state and bounded buffers.
 - Framed streams and POSIX adapters for files, pipes, TCP, Unix sockets and datagrams.
@@ -19,7 +19,7 @@ make build        # native Debug C SDK and Lua module
 make check-native # C/Lua tests, formatting and shell checks
 ```
 
-The build prepares pinned lonejson 0.52.0, cpkt 0.8.0/OpenSSL 3.6.5 and Lua 5.5.1
+The build prepares pinned lonejson 0.53.0, cpkt 0.8.0/OpenSSL 3.6.5 and Lua 5.5.1
 inputs. See [development](docs/development.md) for workstation tools, toolchain
 preparation, target selection and editor setup.
 
@@ -33,9 +33,10 @@ target_link_libraries(app PRIVATE C89Cbor::static) # or C89Cbor::shared
 
 The CMake version is the minimum release your application requires. For
 reproducible builds, pin the SDK archive version, target and checksum in your
-dependency acquisition. The pkg-config package is `c89cbor`. PJK/libcbor
-uses a separate installation prefix. [Delivery](docs/delivery.md) describes the
-seven SDK targets, LuaRocks packages and installation layout.
+dependency acquisition. The pkg-config package is `c89cbor`. Both CMake and
+pkg-config accept lonejson 0.50.0 or newer with ABI 29 and the `jwt` component.
+PJK/libcbor uses a separate installation prefix. See [delivery](docs/delivery.md)
+for dependency floors, SDK targets, LuaRocks packages and installation layout.
 
 ## C example
 

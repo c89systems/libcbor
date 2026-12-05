@@ -136,7 +136,7 @@ exec bash "$(dirname -- "$0")/scripts/deps.sh" x86_64-linux-gnu cpkt
   if(NOT last_output STREQUAL "664\n755\n")
     message(FATAL_ERROR "Dependency extraction changed verified payload modes under umask 077: ${last_output}")
   endif()
-elseif(CASE STREQUAL "lonejson-abi")
+elseif(CASE STREQUAL "dependency-compatibility")
   set(fixture "${work}/sdk")
   file(MAKE_DIRECTORY "${fixture}/include")
   file(WRITE "${fixture}/lonejsonConfig.cmake"
@@ -173,29 +173,118 @@ elseif(CASE STREQUAL "lonejson-abi")
   if(NOT last_output MATCHES "could not find lonejson.h")
     message(FATAL_ERROR "Unexpected missing-header rejection: ${last_output}")
   endif()
+
+  # Advertise newer compatible releases while reusing the verified SDK targets.
+  file(WRITE "${header}" "#define LONEJSON_ABI_VERSION 29\n")
+  set(cpkt_fixture "${work}/cpkt")
+  set(core_config "${cpkt_fixture}/lib/cmake/CpktCore")
+  set(ssl_config "${cpkt_fixture}/lib/cmake/OpenSSL")
+  file(MAKE_DIRECTORY "${core_config}" "${ssl_config}")
+  file(WRITE "${core_config}/CpktCoreConfig.cmake"
+    "include(\"${CPKT_CORE_DIR}/CpktCoreConfig.cmake\")\n"
+    "set(CpktCore_PREFIX \"${cpkt_fixture}\")\nset(CpktCore_VERSION 1.0.0)\n")
+  file(WRITE "${ssl_config}/OpenSSLConfig.cmake"
+    "include(\"${CPKT_CORE_DIR}/../OpenSSL/OpenSSLConfig.cmake\")\n"
+    "set(OPENSSL_VERSION 3.99.0)\n")
+  write_basic_package_version_file("${core_config}/CpktCoreConfigVersion.cmake"
+    VERSION 1.0.0 COMPATIBILITY AnyNewerVersion ARCH_INDEPENDENT)
+  write_basic_package_version_file("${ssl_config}/OpenSSLConfigVersion.cmake"
+    VERSION 3.99.0 COMPATIBILITY AnyNewerVersion ARCH_INDEPENDENT)
+  run(pass ${configure} "-DCpktCore_DIR=${core_config}" "-DC89CBOR_VERSION_OVERRIDE=1.0.0")
+
+  set(cbor_sdk "${work}/cbor-sdk")
+  run(pass "${CMAKE_COMMAND}" --install "${BINARY}" --prefix "${cbor_sdk}")
+  set(cbor_fixture "${work}/cbor-config")
+  file(MAKE_DIRECTORY "${cbor_fixture}")
+  file(WRITE "${cbor_fixture}/C89CborConfig.cmake"
+    "include(\"${cbor_sdk}/${INSTALL_LIBDIR}/cmake/C89Cbor/C89CborConfig.cmake\")\n")
+  file(COPY "${owner}/build/C89CborConfigVersion.cmake" DESTINATION "${cbor_fixture}")
+  set(lua_fixture "${work}/lua-sdk")
+  file(MAKE_DIRECTORY "${lua_fixture}")
+  file(TOUCH "${lua_fixture}/liblua.so")
+  set(configure_lua "${CMAKE_COMMAND}" -S "${ROOT}/lua" -B "${work}/lua-build" -G Ninja
+    "-DBUILD_TESTING=OFF" "-DC89CBOR_TARGET=x86_64-linux-gnu"
+    "-DCMAKE_TOOLCHAIN_FILE=${ROOT}/cmake/toolchain.cmake"
+    "-DCPKT_LIFECYCLE_SCRIPTS_DIR=${LIFECYCLE}" "-DC89Cbor_DIR=${cbor_fixture}"
+    "-Dlonejson_DIR=${fixture}" "-DCpktCore_DIR=${core_config}"
+    "-DLUA_INCLUDE_DIR=${lua_fixture}" "-DLUA_LIBRARY=${lua_fixture}/liblua.so")
+  function(write_lua_header minor patch)
+    file(WRITE "${lua_fixture}/lua.h"
+      "#define LUA_VERSION_MAJOR_N 5\n#define LUA_VERSION_MINOR_N ${minor}\n"
+      "#define LUA_VERSION_RELEASE_N ${patch}\n")
+  endfunction()
+  write_lua_header(5 99)
+  run(pass ${configure_lua})
+  function(check_sdk_floor config package below_floor floor)
+    write_basic_package_version_file("${config}"
+      VERSION "${below_floor}" COMPATIBILITY AnyNewerVersion ARCH_INDEPENDENT)
+    run(fail ${configure_lua})
+    if(NOT last_output MATCHES "${package}" OR NOT last_output MATCHES "${below_floor}")
+      message(FATAL_ERROR "Unexpected ${package} baseline rejection: ${last_output}")
+    endif()
+    write_basic_package_version_file("${config}"
+      VERSION "${floor}" COMPATIBILITY AnyNewerVersion ARCH_INDEPENDENT)
+  endfunction()
+  check_sdk_floor("${cbor_fixture}/C89CborConfigVersion.cmake" C89Cbor 0.0.99 0.1.0)
+  check_sdk_floor("${version_file}" lonejson 0.49.99 0.50.0)
+  check_sdk_floor("${core_config}/CpktCoreConfigVersion.cmake" CpktCore 0.7.99 0.8.0)
+  check_sdk_floor("${ssl_config}/OpenSSLConfigVersion.cmake" OpenSSL 3.6.4 3.6.5)
+  write_lua_header(5 1)
+  run(pass ${configure_lua})
+  write_lua_header(5 0)
+  run(fail ${configure_lua})
+  if(NOT last_output MATCHES "Found unsuitable version \"5[.]5[.]0\"" OR
+     NOT last_output MATCHES "\"5[.]5[.]1\"")
+    message(FATAL_ERROR "Unexpected Lua baseline rejection: ${last_output}")
+  endif()
+  write_lua_header(6 0)
+  run(fail ${configure_lua})
+  if(NOT last_output MATCHES "requires the Lua 5.5 ABI")
+    message(FATAL_ERROR "Unexpected Lua ABI rejection: ${last_output}")
+  endif()
+
   set(pc_fixture "${fixture}/pkgconfig")
   file(MAKE_DIRECTORY "${pc_fixture}")
-  file(WRITE "${pc_fixture}/libcrypto.pc" "Name: libcrypto\nDescription: Crypto fixture\nVersion: 3.6.5\n")
-  function(check_pc expected base_version jwt_version)
+  set(pc_sdk "${cbor_sdk}/${INSTALL_LIBDIR}/pkgconfig")
+  set(pkg_config "${CMAKE_COMMAND}" -E env "PKG_CONFIG_PATH="
+    "PKG_CONFIG_LIBDIR=${pc_sdk}:${pc_fixture}" pkg-config)
+  function(check_pc expected base_version jwt_version crypto_version)
     file(WRITE "${pc_fixture}/lonejson.pc"
       "Name: lonejson\nDescription: Base fixture\nVersion: ${base_version}\n")
     file(WRITE "${pc_fixture}/lonejson-jwt.pc"
       "Name: lonejson-jwt\nDescription: JWT fixture\nVersion: ${jwt_version}\nRequires: lonejson\n")
-    run(${expected} "${CMAKE_COMMAND}" -E env "PKG_CONFIG_PATH="
-      "PKG_CONFIG_LIBDIR=${BINARY}:${pc_fixture}" pkg-config --exists --print-errors c89cbor)
-    if(expected STREQUAL "fail" AND NOT last_output MATCHES "lonejson")
-      message(FATAL_ERROR "Unexpected pkg-config rejection: ${last_output}")
-    endif()
+    file(WRITE "${pc_fixture}/libcrypto.pc"
+      "Name: libcrypto\nDescription: Crypto fixture\nVersion: ${crypto_version}\n")
+    foreach(mode --exists "--static;--exists")
+      run(${expected} ${pkg_config} ${mode} --print-errors c89cbor)
+      if(expected STREQUAL "fail" AND NOT last_output MATCHES "lonejson|libcrypto")
+        message(FATAL_ERROR "Unexpected pkg-config rejection: ${last_output}")
+      endif()
+    endforeach()
   endfunction()
-  check_pc(pass 0.50.0 0.50.0)
-  check_pc(pass 0.51.0 0.51.0)
-  check_pc(pass 0.52.0 0.52.0)
-  check_pc(fail 0.49.99 0.49.99)
-  check_pc(fail 0.49.99 0.52.0)
-  check_pc(fail 0.52.0 0.49.99)
-  check_pc(fail 0.53.0 0.53.0)
-  check_pc(fail 0.53.0 0.52.0)
-  check_pc(fail 0.52.0 0.53.0)
+  check_pc(pass 0.50.0 0.50.0 3.6.5)
+  foreach(field --print-requires --print-requires-private)
+    run(pass ${pkg_config} ${field} c89cbor)
+    string(REPLACE "\n" ";" requirements "${last_output}")
+    foreach(requirement IN LISTS requirements)
+      string(STRIP "${requirement}" requirement)
+      if(NOT requirement STREQUAL "" AND
+         NOT requirement MATCHES "^[A-Za-z0-9._+-]+[ \t]*>=[ \t]*[A-Za-z0-9._+-]+$")
+        message(FATAL_ERROR "Expected a pkg-config minimum in ${field}: ${requirement}")
+      endif()
+    endforeach()
+  endforeach()
+  file(STRINGS "${pc_sdk}/c89cbor.pc" version_conflicts REGEX "^Conflicts:.*[<>]")
+  if(version_conflicts)
+    message(FATAL_ERROR "Unexpected pkg-config version conflict: ${version_conflicts}")
+  endif()
+  check_pc(pass 0.53.0 0.53.0 3.6.5)
+  check_pc(pass 99.0.0 0.53.0 3.6.5)
+  check_pc(pass 0.53.0 99.0.0 3.6.5)
+  check_pc(pass 0.53.0 0.53.0 3.99.0)
+  check_pc(fail 0.49.99 0.53.0 3.6.5)
+  check_pc(fail 0.53.0 0.49.99 3.6.5)
+  check_pc(fail 0.53.0 0.53.0 3.6.4)
 elseif(CASE STREQUAL "docs")
   file(MAKE_DIRECTORY "${owner}/docs")
   file(WRITE "${owner}/README.md" "# Anchor\n[page](docs/page.md#page) [external](https://fixture.invalid/)\n")

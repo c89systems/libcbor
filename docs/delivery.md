@@ -9,11 +9,20 @@ Additional products: libcbor-VERSION.tar.gz source;
 libcbor-lua-VERSION.tar.gz facade source; libcbor-VERSION-1.rockspec; and
 libcbor-VERSION-1.src.rock. libcbor-VERSION-CHECKSUMS is the complete upload
 inventory. PJK/libcbor and upstream Lua binaries are not bundled in these products.
-Install lonejson 0.50.0 or newer with ABI 29 and the `jwt` component alongside
-the cpkt OpenSSL provider. Shared libcbor needs lonejson and libcrypto at runtime.
-Static consumers receive the complete imported target closure; the SDK does
-not bundle provider archives.
-LuaRocks requires CBOR_DIR, LONEJSON_DIR and CRYPTO_DIR plus Lua's normal headers.
+
+## Installed dependencies
+
+Install lonejson 0.50.0 or newer with ABI 29 and its `jwt` component. CMake
+requires CpktCore 0.8.0 or newer and resolves OpenSSL 3.6.5 or newer from the
+selected cpkt SDK. The `c89cbor` pkg-config package requires lonejson and
+`lonejson-jwt` 0.50.0 or newer and `libcrypto` 3.6.5 or newer.
+
+Shared libcbor loads lonejson and libcrypto at runtime. Static consumers
+receive the dependency list through the installed build metadata. Release
+builds verify their exact inputs against the [acquisition pins](provenance.md).
+See [Lua installation](lua.md#install-and-load) for source-rock prerequisites.
+
+## Verify and release
 
 `make package` stages one target/configuration via CMake install and writes a
 scoped binary checksum under build/package. `make package-verify` extracts that

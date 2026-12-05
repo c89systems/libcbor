@@ -20,7 +20,7 @@ schema, protocol negotiation, authorization and business logic.
 | Public C symbols and types | `c89cbor_*`, with `C89CBOR_*` constants and a `c89cbor` receiver type. |
 | Public headers | `<c89cbor/cbor.h>`, `<c89cbor/io.h>`, `<c89cbor/lonejson.h>`, `<c89cbor/cose.h>`, `<c89cbor/cwt.h>`, `<c89cbor/datagram.h>` and `<c89cbor/lua.h>`. |
 | Package discovery | Retain `C89Cbor::static`, `C89Cbor::shared` and pkg-config `c89cbor` as discovery identifiers to distinguish the C89 Systems SDK. Both link modes expose the full receiver. |
-| Lua | `require('cbor')` on Lua 5.5.1 through its public C API, without a cpkt Lua facade. Native interop uses typed C pointers and owner references. |
+| Lua | `require('cbor')` uses the public Lua 5.5 ABI. CMake requires Lua 5.5.1 or newer within that ABI. Native interop uses typed C pointers and owner references. |
 | Required dependency | lonejson 0.50.0 or newer with ABI 29 and its `jwt` component. |
 | Reference implementation | PJK/libcbor stays in a private benchmark prefix. Compare separate executables linked against their respective libraries. |
 
@@ -41,25 +41,25 @@ Verify its package metadata, public ABI and linked library identity.
 Consumer compatibility requires lonejson 0.50.0 or newer with ABI 29 and its
 `jwt` component. CMake checks the SDK header at configuration, and the public
 headers that expose lonejson types check the ABI at compilation. Shared
-libcbor links to lonejson's ABI-versioned library name. pkg-config checks the
-verified ABI 29 release range, 0.50.0 through 0.52.0, for both lonejson and
-its `jwt` component. Installed metadata resolves the dependency closure from
-the consumer's SDK prefixes. JSON conversion uses lonejson's base library.
+libcbor links to lonejson's ABI-versioned library name. pkg-config requires
+lonejson and `lonejson-jwt` 0.50.0 or newer, and libcrypto 3.6.5 or newer.
+Installed metadata resolves the dependency closure from the consumer's SDK
+prefixes. JSON conversion uses lonejson's base library.
 
-Use the release assets named `liblonejson-0.52.0-<target>.tar.gz` with
+Use the release assets named `liblonejson-0.53.0-<target>.tar.gz` with
 the following SHA-256 pins. The release's
-[checksum manifest](https://github.com/c89systems/lonejson/releases/download/v0.52.0/lonejson-0.52.0-CHECKSUMS)
+[checksum manifest](https://github.com/c89systems/lonejson/releases/download/v0.53.0/lonejson-0.53.0-CHECKSUMS)
 also identifies its source and Lua payloads.
 
 | Target | SDK SHA-256 |
 | --- | --- |
-| `x86_64-linux-gnu` | `027df3144203d42a9a46636d8979742d4c5dc48885a40545df5c3c8f874bf74e` |
-| `x86_64-linux-musl` | `677dc4cd1ce94f44e96b6137ebf4191f979193d754e374da8e3bb1d0869efeab` |
-| `aarch64-linux-gnu` | `30bf2990cc8c605c789aa18dc51d3b47b73d5dc8b95307d0dbe815eac5b578fd` |
-| `aarch64-linux-musl` | `f6f8f158f813e701b09f655307f6322bffafbe297ea5a1c3f0650aeb52c6cb45` |
-| `armhf-linux-gnu` | `9fe955a3bcb11d168047df88281fb1e9f9c45bb3967618fc1703408ec8a12135` |
-| `armhf-linux-musl` | `b9a9d13d4f734cf3f54d22ce283f7a3830fc5767129c605d8139bcf66a3c9108` |
-| `arm64-apple-darwin` | `0a480ec6c4703e37f6371725e481f925d2841f5d2316d166a6c50e223032ed9e` |
+| `x86_64-linux-gnu` | `71711c22fdfbc9e8eb8505b3fdb3e7d8a37e6ffbb9415b8a1c9a3c97dcf610f1` |
+| `x86_64-linux-musl` | `8584e1e50a644e8a4c494ac525d109587bf4f66dbce8491470915e43fcab2d73` |
+| `aarch64-linux-gnu` | `e8efdcc701737638dc07544b031ed118af068a24754bbdb011be9409e6d450d5` |
+| `aarch64-linux-musl` | `64b43aaaf616243b76aea5aeaac326d3c7cd00d38303d0217338946457d7825f` |
+| `armhf-linux-gnu` | `f50f034612b07c8850952566e4e2adb1c0ee8a72fd2e7359f499508b74aeead2` |
+| `armhf-linux-musl` | `4e2e9c278662cd79caa57b92b162f3243264191e0ece6ed2b81a40929507ed86` |
+| `arm64-apple-darwin` | `76379260d330092d64e3121ca74462e60e842fd6ec27fa5f0250e0cce7d20739` |
 
 ## Native codec and receiver contracts
 
@@ -528,7 +528,7 @@ Both JSON conversion directions must retain their operation state across
 input and output readiness. Return promptly when an endpoint would block
 and let the caller schedule the next step. Provide synchronous convenience
 entry points for blocking endpoints using the same conversion state.
-Native CBOR operations retain their resumable contracts. [Lonejson v0.52.0 public header](https://github.com/c89systems/lonejson/blob/v0.52.0/include/lonejson.h)
+Native CBOR operations retain their resumable contracts. [Lonejson v0.53.0 public header](https://github.com/c89systems/lonejson/blob/v0.53.0/include/lonejson.h)
 
 Feed bounded input through `push` and advance by its exact `consumed`
 count. `LONEJSON_STATUS_PAUSED` accepts the callback event once and stops

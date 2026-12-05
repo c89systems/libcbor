@@ -38,7 +38,7 @@ source = {
   dir = "$name"
 }
 description = { summary = "Native streaming c89.systems CBOR facade", license = "MIT" }
-dependencies = { "lua >= 5.5, < 5.6" }
+dependencies = { "lua >= 5.5" }
 external_dependencies = {
   CBOR = { header = "c89cbor/lonejson.h", library = "cbor" },
   LONEJSON = { header = "lonejson.h", library = "lonejson" },

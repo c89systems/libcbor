@@ -7,8 +7,6 @@ endif()
 project(C89Cbor VERSION "${project_version}" LANGUAGES C)
 set(C89CBOR_COMPATIBLE_SINCE 0.1.0)
 set(C89CBOR_LONEJSON_BASELINE 0.50.0)
-# LoneJSON's pkg-config metadata identifies releases. Bound it to verified ABI 29 SDKs.
-set(C89CBOR_LONEJSON_PKGCONFIG_MAX 0.52.0)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 include(CTest)
@@ -174,11 +172,12 @@ if(BUILD_TESTING AND NOT C89CBOR_DISABLE_TESTS)
   include(cmake/ApiInventory.cmake)
   if(C89CBOR_TARGET STREQUAL "x86_64-linux-gnu")
     find_program(C89CBOR_HOST_MAKE NAMES gmake make REQUIRED)
-    foreach(case clean cache deps lonejson-abi docs matrix source darwin)
+    foreach(case clean cache deps dependency-compatibility docs matrix source darwin)
       add_test(NAME lifecycle-${case} COMMAND ${CMAKE_COMMAND}
         "-DROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DBINARY=${CMAKE_CURRENT_BINARY_DIR}"
         "-DLIFECYCLE=${CPKT_LIFECYCLE_SCRIPTS_DIR}" "-DCMAKE_MAKE_PROGRAM_HOST=${C89CBOR_HOST_MAKE}"
         "-DLONEJSON_DIR=${lonejson_DIR}" "-DCPKT_CORE_DIR=${CpktCore_DIR}"
+        "-DINSTALL_LIBDIR=${CMAKE_INSTALL_LIBDIR}"
         "-DCASE=${case}" -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/lifecycle.cmake")
       set_tests_properties(lifecycle-${case} PROPERTIES TIMEOUT 45 LABELS "pipeline;offline")
     endforeach()

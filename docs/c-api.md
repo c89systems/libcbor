@@ -167,14 +167,13 @@ target_link_libraries(app PRIVATE C89Cbor::static) # or C89Cbor::shared
 ```
 
 Request the oldest libcbor release that provides the APIs you use. The current
-SDK supports baselines from 0.1.0 through its own release. CMake also accepts
-ranges such as `0.1.0...<0.3.0` when you need an upper bound.
+SDK supports baselines from 0.1.0 through its own release.
 
 `pkg-config --cflags --libs c89cbor` is relocatable. Linux consumers select their
 own pinned compiler/runtime; the SDK never exports workstation loader or cache
 paths. Supply lonejson's CMake prefix or pkg-config directory alongside libcbor's.
-pkg-config supports lonejson and `lonejson-jwt` releases 0.50.0 through 0.52.0,
-the verified range for ABI 29.
+pkg-config requires lonejson and `lonejson-jwt` 0.50.0 or newer, and libcrypto
+3.6.5 or newer.
 The native transfer includes POSIX descriptor functions only when its
 translation unit is linked.
 

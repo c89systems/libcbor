@@ -1,5 +1,5 @@
 ---@meta cbor
--- Editor declarations for the native Lua 5.5.1 cbor module.
+-- Editor declarations for the native Lua 5.5 cbor module.
 -- Add this directory to LuaLS workspace.library. Runtime loading uses cbor.so.
 
 ---@alias cbor.Status integer
