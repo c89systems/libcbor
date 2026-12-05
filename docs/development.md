@@ -7,7 +7,7 @@ pkg-config, flock, clang-format and clangd. The pkt-systems-cmake-lifecycle skil
 supplies the pinned Bootlin/osxcross resolvers. Set `CPKT_LIFECYCLE_SCRIPTS_DIR`
 when those helpers are outside the usual Codex skill directory.
 
-The build prepares lonejson 0.53.0, cpkt 0.8.0/OpenSSL 3.6.5 and Lua 5.5.1.
+The build prepares lonejson 0.53.1, cpkt 0.8.0/OpenSSL 3.6.5 and Lua 5.5.1.
 Extracted dependencies belong to this checkout's `.cache/`; verified archives
 can be shared through the cpkt cache. `CPKT_DEPENDENCY_CACHE` selects checkout-owned
 `build/` or `.cache/` storage, or the standard global cache. Acquisition verifies

@@ -19,7 +19,7 @@ make build        # native Debug C SDK and Lua module
 make check-native # C/Lua tests, formatting and shell checks
 ```
 
-The build prepares pinned lonejson 0.53.0, cpkt 0.8.0/OpenSSL 3.6.5 and Lua 5.5.1
+The build prepares pinned lonejson 0.53.1, cpkt 0.8.0/OpenSSL 3.6.5 and Lua 5.5.1
 inputs. See [development](docs/development.md) for workstation tools, toolchain
 preparation, target selection and editor setup.
 

@@ -11,7 +11,7 @@ Cai's original profile uses finite FLOAT64 values and LENGTH32 framing with a
 
 Dependencies and archive SHA-256 pins are recorded in `scripts/deps.sh`:
 
-- lonejson 0.53.0 supplies record mapping, JSON processing and native claim policy.
+- lonejson 0.53.1 supplies record mapping, JSON processing and native claim policy.
 - cpkt 0.8.0 supplies OpenSSL 3.6.5; COSE calls the public libcrypto EVP API.
 - Lua 5.5.1 supplies the public runtime API and the independently prepared test
   runtime. Its [Lua.org source](https://www.lua.org/ftp/lua-5.5.1.tar.gz) has SHA-256

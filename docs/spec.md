@@ -46,20 +46,20 @@ lonejson and `lonejson-jwt` 0.50.0 or newer, and libcrypto 3.6.5 or newer.
 Installed metadata resolves the dependency closure from the consumer's SDK
 prefixes. JSON conversion uses lonejson's base library.
 
-Use the release assets named `liblonejson-0.53.0-<target>.tar.gz` with
+Use the release assets named `liblonejson-0.53.1-<target>.tar.gz` with
 the following SHA-256 pins. The release's
-[checksum manifest](https://github.com/c89systems/lonejson/releases/download/v0.53.0/lonejson-0.53.0-CHECKSUMS)
+[checksum manifest](https://github.com/c89systems/lonejson/releases/download/v0.53.1/lonejson-0.53.1-CHECKSUMS)
 also identifies its source and Lua payloads.
 
 | Target | SDK SHA-256 |
 | --- | --- |
-| `x86_64-linux-gnu` | `71711c22fdfbc9e8eb8505b3fdb3e7d8a37e6ffbb9415b8a1c9a3c97dcf610f1` |
-| `x86_64-linux-musl` | `8584e1e50a644e8a4c494ac525d109587bf4f66dbce8491470915e43fcab2d73` |
-| `aarch64-linux-gnu` | `e8efdcc701737638dc07544b031ed118af068a24754bbdb011be9409e6d450d5` |
-| `aarch64-linux-musl` | `64b43aaaf616243b76aea5aeaac326d3c7cd00d38303d0217338946457d7825f` |
-| `armhf-linux-gnu` | `f50f034612b07c8850952566e4e2adb1c0ee8a72fd2e7359f499508b74aeead2` |
-| `armhf-linux-musl` | `4e2e9c278662cd79caa57b92b162f3243264191e0ece6ed2b81a40929507ed86` |
-| `arm64-apple-darwin` | `76379260d330092d64e3121ca74462e60e842fd6ec27fa5f0250e0cce7d20739` |
+| `x86_64-linux-gnu` | `cd8b36af506ed9d32aadee112025776830aa45e2bb1f61bd97affda024840eae` |
+| `x86_64-linux-musl` | `9f3b467128d7b8a71ea9a1987a9e19ea567804044a825dabab42f8d698908e97` |
+| `aarch64-linux-gnu` | `9b63d1043a4be39d8a4b7216ccb42fa9d4dae69f70db4646a0b6b9f9549aa39c` |
+| `aarch64-linux-musl` | `bf16fbbf64d283f05f766e62f8ac48dfe25901ea594982a76ae4778033334287` |
+| `armhf-linux-gnu` | `7ad60cf61257bfefc41fe791cd4a5210a2cf6ae6149a9867ecabc3d129be3dbd` |
+| `armhf-linux-musl` | `9c83fe6bdc1700c3305b31e961e971b163de1225292f0b7613f11fbdabc89bed` |
+| `arm64-apple-darwin` | `16d3ba3baf96cf433c78ba205eb972bd1c28a07a55474b41a181f35214ac4e87` |
 
 ## Native codec and receiver contracts
 
@@ -528,7 +528,7 @@ Both JSON conversion directions must retain their operation state across
 input and output readiness. Return promptly when an endpoint would block
 and let the caller schedule the next step. Provide synchronous convenience
 entry points for blocking endpoints using the same conversion state.
-Native CBOR operations retain their resumable contracts. [Lonejson v0.53.0 public header](https://github.com/c89systems/lonejson/blob/v0.53.0/include/lonejson.h)
+Native CBOR operations retain their resumable contracts. [Lonejson v0.53.1 public header](https://github.com/c89systems/lonejson/blob/v0.53.1/include/lonejson.h)
 
 Feed bounded input through `push` and advance by its exact `consumed`
 count. `LONEJSON_STATUS_PAUSED` accepts the callback event once and stops
