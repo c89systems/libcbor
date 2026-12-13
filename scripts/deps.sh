@@ -5,17 +5,17 @@ target=${1:?usage: deps.sh TARGET}
 component=${2:-lonejson}
 if [[ $component == lonejson ]]; then
   case "$target" in
-  x86_64-linux-gnu) digest=cd8b36af506ed9d32aadee112025776830aa45e2bb1f61bd97affda024840eae ;;
-  x86_64-linux-musl) digest=9f3b467128d7b8a71ea9a1987a9e19ea567804044a825dabab42f8d698908e97 ;;
-  aarch64-linux-gnu) digest=9b63d1043a4be39d8a4b7216ccb42fa9d4dae69f70db4646a0b6b9f9549aa39c ;;
-  aarch64-linux-musl) digest=bf16fbbf64d283f05f766e62f8ac48dfe25901ea594982a76ae4778033334287 ;;
-  armhf-linux-gnu) digest=7ad60cf61257bfefc41fe791cd4a5210a2cf6ae6149a9867ecabc3d129be3dbd ;;
-  armhf-linux-musl) digest=9c83fe6bdc1700c3305b31e961e971b163de1225292f0b7613f11fbdabc89bed ;;
-  arm64-apple-darwin) digest=16d3ba3baf96cf433c78ba205eb972bd1c28a07a55474b41a181f35214ac4e87 ;;
+  x86_64-linux-gnu) digest=3f6df6f526ca41a38b467b6044b14b147647658ee99918825e389a5c7bd42ebd ;;
+  x86_64-linux-musl) digest=a5c821789c20ffcb2de861baab36eec8c72927747a98f6220ed9e1df02ebd9c7 ;;
+  aarch64-linux-gnu) digest=d0d83c3ddaf57164ee7b21b3766118fc6925c96ccecd8814a5d4974ef7c7c50e ;;
+  aarch64-linux-musl) digest=199d3af688701dce9dac5b0e0c86768d6b610d6d0a3f0b061008c955c5cf3d01 ;;
+  armhf-linux-gnu) digest=409f2169bf240368215ac7f9a30e6e47c8f2a26375e83914fa7b4f473da80dfb ;;
+  armhf-linux-musl) digest=a786123ac584984cbdf5afe4b7f0df062911e89b60befd7694df2c2c4d3dad5b ;;
+  arm64-apple-darwin) digest=8a77aea82ee59ab40ef609dd258c331c5c9adbea7b862a4ddb5ac9912d3a5eea ;;
   *) printf 'Unsupported target: %s\n' "$target" >&2; exit 1 ;;
   esac
-  name=liblonejson-0.53.1-$target
-  url=https://github.com/c89systems/lonejson/releases/download/v0.53.1/$name.tar.gz
+  name=liblonejson-0.54.0-$target
+  url=https://github.com/c89systems/lonejson/releases/download/v0.54.0/$name.tar.gz
 elif [[ $component == cpkt ]]; then
   case "$target" in
   x86_64-linux-gnu) digest=7a9f2c1de42beec5fb324ac9c8b5a8005c17fb98003d9625eb5ad5ad228ba941 ;;

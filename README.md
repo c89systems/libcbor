@@ -19,12 +19,13 @@ make build        # native Debug C SDK and Lua module
 make check-native # C/Lua tests, formatting and shell checks
 ```
 
-The build prepares pinned lonejson 0.53.1, cpkt 0.8.0/OpenSSL 3.6.5 and Lua 5.5.1
-inputs. See [development](docs/development.md) for workstation tools, toolchain
-preparation, target selection and editor setup.
+The build pins lonejson 0.54.0, cpkt 0.8.0/OpenSSL 3.6.5 and Lua 5.5.1. See
+[development](docs/development.md) for workstation tools, toolchain preparation,
+target selection and editor setup.
 
 Install the libcbor, lonejson and cpkt SDKs into separate prefixes and pass
-those prefixes through `CMAKE_PREFIX_PATH`.
+those prefixes through `CMAKE_PREFIX_PATH`. The libcbor SDK requires lonejson
+0.50.0 or newer with ABI 29 and the `jwt` component.
 
 ```cmake
 find_package(C89Cbor 0.1.0 CONFIG REQUIRED)
@@ -34,7 +35,7 @@ target_link_libraries(app PRIVATE C89Cbor::static) # or C89Cbor::shared
 The CMake version is the minimum release your application requires. For
 reproducible builds, pin the SDK archive version, target and checksum in your
 dependency acquisition. The pkg-config package is `c89cbor`. Both CMake and
-pkg-config accept lonejson 0.50.0 or newer with ABI 29 and the `jwt` component.
+pkg-config specify minimum dependency versions with no upper bounds.
 PJK/libcbor uses a separate installation prefix. See [delivery](docs/delivery.md)
 for dependency floors, SDK targets, LuaRocks packages and installation layout.
 
